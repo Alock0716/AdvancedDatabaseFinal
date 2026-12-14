@@ -1,0 +1,86 @@
+{% extends 'base.html' %} {% block title %}Overview{% endblock %} {% block crumb
+%}OVERVIEW{% endblock %} {% block content %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">
+      <span class="eyebrow-line"></span> DASHBOARD
+    </div>
+    <h1>Command Center<span class="accent">.</span></h1>
+    <p class="lead">Your Organization Dashboard.</p>
+  </div>
+  <a class="button button-primary" href="{{ url_for('new_team') }}"
+    ><i data-lucide="plus"></i> Add A Team</a
+  >
+</section>
+<section class="stat-grid">
+  {% for key, item in collections.items() %}
+  <a class="stat-card" href="{{ url_for('collection_page', collection=key) }}">
+    <div class="stat-top">
+      <span>{{ item.label|upper }}</span><i data-lucide="{{ item.icon }}"></i>
+    </div>
+    <div class="stat-value">{{ counts.get(key, '—') }}</div>
+    <div class="stat-foot">
+      RECORDS
+      <span>VIEW COLLECTION <i data-lucide="arrow-up-right"></i></span>
+    </div>
+  </a>
+  {% endfor %}
+</section>
+<section class="dashboard-grid dashboard-grid-single">
+  <div class="panel recent-panel">
+    <div class="panel-heading">
+      <div>
+        <div class="eyebrow">LATEST RECORDS</div>
+        <h2>Teams</h2>
+      </div>
+      <a
+        class="text-link"
+        href="{{ url_for('collection_page', collection='teams') }}"
+        >View All <i data-lucide="arrow-up-right"></i
+      ></a>
+    </div>
+    {% if connected and recent_teams %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>TEAM</th>
+            <th>GAME</th>
+            <th>REGION</th>
+            <th>STATUS</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for team in recent_teams %}
+          <tr>
+            <td>
+              <span class="team-symbol">{{ team.name[:1]|upper }}</span
+              ><b>{{ team.name }}</b>
+            </td>
+            <td>{{ team.game }}</td>
+            <td>{{ team.region }}</td>
+            <td>
+              <span class="pill {{ team.status }}">{{ team.status }}</span>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% elif connected %}
+    <div class="empty-state">
+      <i data-lucide="users"></i><b>No team records yet</b
+      ><span>Add a team to start managing your organization.</span
+      ><a class="text-link" href="{{ url_for('new_team') }}"
+        >Create first team <i data-lucide="arrow-up-right"></i
+      ></a>
+    </div>
+    {% else %}
+    <div class="empty-state muted">
+      <i data-lucide="users"></i><b>Records are unavailable</b
+      ><span>Team records could not be loaded at the moment.</span>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

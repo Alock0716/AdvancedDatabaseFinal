@@ -1,0 +1,94 @@
+{% extends 'base.html' %} {% block title %}Reports{% endblock %} {% block crumb
+%}REPORTS{% endblock %} {% block content %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow"><span class="eyebrow-line"></span> DATA HEALTH</div>
+    <h1>Schema Report<span class="accent">.</span></h1>
+    <p class="lead">
+      Collection counts, document contracts, and index coverage.
+    </p>
+  </div>
+</section>
+{% if not connected %}
+<div class="notice">
+  <i data-lucide="circle-alert"></i>
+  <div>
+    <b>Live Metrics Unavailable</b
+    ><span
+      >Connect MongoDB Atlas to retrieve current collection counts. Schema
+      details below are available offline.</span
+    >
+  </div>
+</div>
+{% endif %}
+<section class="report-counts">
+  {% for key, item in collections.items() %}
+  <div class="report-count">
+    <span class="report-icon"><i data-lucide="{{ item.icon }}"></i></span>
+    <div>
+      <small>{{ item.label|upper }}</small><b>{{ counts.get(key, '—') }}</b>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+<section class="section-heading">
+  <div>
+    <div class="eyebrow">COLLECTION CONTRACTS</div>
+    <h2>Fields and Indexes</h2>
+  </div>
+</section>
+<div class="report-table-wrap">
+  <table class="report-table">
+    <thead>
+      <tr>
+        <th>COLLECTION</th>
+        <th>KEY FIELDS</th>
+        <th>INDEX PLAN</th>
+        <th>RELATIONSHIPS</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for key, item in collections.items() %}
+      <tr>
+        <td>
+          <a
+            class="report-collection"
+            href="{{ url_for('collection_page', collection=key) }}"
+            ><i data-lucide="{{ item.icon }}"></i><b>{{ item.label }}</b></a
+          >
+        </td>
+        <td>
+          <div class="tag-list">
+            {% for field, type, note in item.schema[:6] %}<code
+              >{{ field }}</code
+            >{% endfor %}
+          </div>
+        </td>
+        <td>
+          <div class="index-list">
+            {% for index in item.indexes %}<code>{{ index }}</code>{% endfor %}
+          </div>
+        </td>
+        <td>
+          {% if key == 'players' %}team_ids[] → teams{% elif key == 'matches'
+          %}tournament_id → tournaments<br />team_a_id / team_b_id → teams{%
+          elif key == 'tournaments' %}team_ids[] → teams<br />Referenced by matches{% else %}Referenced
+          by players and matches{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<div class="design-note">
+  <i data-lucide="git-branch"></i>
+  <div>
+    <b>Reference-Based Relationships</b
+    ><span
+      >Players, matches, and tournaments use ObjectId references instead of
+      embedding entire related records. This keeps frequently updated entities
+      (like rosters) independently manageable.</span
+    >
+  </div>
+</div>
+{% endblock %}

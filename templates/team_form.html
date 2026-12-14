@@ -1,0 +1,67 @@
+{% extends 'base.html' %} {% block title %}Add Team{% endblock %} {% block crumb
+%}ADD TEAM{% endblock %} {% block content %}
+<section class="page-heading compact">
+  <div>
+    <div class="eyebrow">
+      <span class="eyebrow-line"></span> TEAMS COLLECTION
+    </div>
+    <h1>Register A Team<span class="accent">.</span></h1>
+    <p class="lead">Add an esports organization to your roster.</p>
+  </div>
+</section>
+  <div class="form-layout form-layout-single">
+  <form class="panel form-panel" method="post">
+    <div class="form-section-title">
+      <span>01</span>
+      <div>
+        <b>Organization details</b
+        ><small>Primary details for this organization.</small>
+      </div>
+    </div>
+    <label
+      >Team Name<input
+        name="name"
+        required
+        maxlength="80"
+        placeholder="e.g. Northstar Gaming"
+    /></label>
+    <div class="form-row">
+      <label
+        >Primary Game<input
+          name="game"
+          required
+          maxlength="60"
+          placeholder="e.g. Valorant" /></label
+      ><label
+        >Region<input
+          name="region"
+          required
+          maxlength="40"
+          placeholder="e.g. EMEA"
+      /></label>
+    </div>
+    <div class="form-row">
+      <label
+        >Year Founded<input
+          name="founded_year"
+          type="number"
+          min="1900"
+          max="{{ current_year }}"
+          required
+          placeholder="2020" /></label
+      ><label
+        >Status<select name="status">
+          <option value="active">Active</option>
+          <option value="inactive">Inactive</option>
+        </select></label
+      >
+    </div>
+    <div class="form-actions">
+      <a class="button button-quiet" href="{{ url_for('dashboard') }}">Cancel</a
+      ><button class="button button-primary" type="submit">
+        <i data-lucide="save"></i> Save Team
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

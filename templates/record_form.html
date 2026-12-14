@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% set labels = {'teams': 'Team', 'players': 'Player', 'tournaments': 'Tournament', 'matches': 'Match'} %}
+{% block title %}{{ 'Edit' if is_edit else 'Add' }} {{ labels[collection] }}{% endblock %}
+{% block crumb %}{{ 'EDIT' if is_edit else 'ADD' }} {{ collection|upper }}{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <div class="eyebrow"><span class="eyebrow-line"></span> {{ collection|upper }} COLLECTION</div>
+    <h1>{{ 'Edit' if is_edit else 'Register' }} {{ labels[collection] }}<span class="accent">.</span></h1>
+    <p class="lead">{{ 'Update the record details.' if is_edit else 'Add this record to your organization.' }}</p>
+  </div>
+</section>
+<div class="form-layout form-layout-single">
+  <form class="panel form-panel" method="post">
+    <div class="form-section-title"><span>01</span><div><b>{{ labels[collection] }} details</b><small>Check the information before saving.</small></div></div>
+    {% if collection == 'teams' %}
+      <label>Team name<input name="name" required maxlength="80" value="{{ request.form.get('name', record.name if record else '') }}" placeholder="e.g. Northstar Gaming"></label>
+      <div class="form-row"><label>Primary game<input name="game" required maxlength="60" value="{{ request.form.get('game', record.game if record else '') }}" placeholder="e.g. Valorant"></label><label>Region<input name="region" required maxlength="40" value="{{ request.form.get('region', record.region if record else '') }}" placeholder="e.g. EMEA"></label></div>
+      <div class="form-row"><label>Founded year<input name="founded_year" type="number" min="1900" max="{{ current_year }}" required value="{{ request.form.get('founded_year', record.founded_year if record else '') }}"></label><label>Status<select name="status"><option value="active" {% if request.form.get('status', record.status if record else 'active') == 'active' %}selected{% endif %}>Active</option><option value="inactive" {% if request.form.get('status', record.status if record else 'active') == 'inactive' %}selected{% endif %}>Inactive</option></select></label></div>
+    {% elif collection == 'players' %}
+      <label>Gamer tag<input name="gamer_tag" required maxlength="60" value="{{ request.form.get('gamer_tag', record.gamer_tag if record else '') }}" placeholder="e.g. Nova"></label>
+      <label>Real name <span class="optional-label">OPTIONAL</span><input name="real_name" maxlength="100" value="{{ request.form.get('real_name', record.real_name if record else '') }}" placeholder="Player name"></label>
+      <label>In-game role<input name="role" required maxlength="60" value="{{ request.form.get('role', record.role if record else '') }}" placeholder="e.g. Duelist"></label>
+      <label>Team(s) <span class="optional-label">SELECT ONE OR MORE</span><select name="team_ids" multiple size="5" required>{% for team in teams %}<option value="{{ team._id }}" {% if team._id in request.form.getlist('team_ids') or (not request.form and record and team._id in record.team_ids) %}selected{% endif %}>{{ team.name }} · {{ team.game }}</option>{% endfor %}</select></label>
+      <label class="checkbox-label"><input name="is_starter" type="checkbox" {% if request.form.get('is_starter') or (not request.form and record and record.is_starter) %}checked{% endif %}><span>Starting roster player</span></label>
+    {% elif collection == 'tournaments' %}
+      <label>Tournament name<input name="name" required maxlength="100" value="{{ request.form.get('name', record.name if record else '') }}" placeholder="e.g. Spring Invitational"></label>
+      <div class="form-row">
+        <label>Game<input name="game" id="tournament-game" required maxlength="60" value="{{ request.form.get('game', record.game if record else '') }}" placeholder="e.g. Valorant"></label>
+        <label>Season / split<input name="season" required maxlength="40" value="{{ request.form.get('season', record.season if record else '') }}" placeholder="e.g. 2026 Split 1"></label>
+      </div>
+      <div class="form-row">
+        <label>Starts at<input name="starts_at" type="datetime-local" required value="{{ request.form.get('starts_at', record.starts_at[:16] if record and record.starts_at else '') }}"></label>
+        <label>Prize pool (USD)<input name="prize_pool_usd" type="number" min="0" step="0.01" value="{{ request.form.get('prize_pool_usd', record.prize_pool_usd if record else '0') }}"></label>
+      </div>
+      <label>Status<select name="status"><option value="upcoming" {% if request.form.get('status', record.status if record else 'upcoming') == 'upcoming' %}selected{% endif %}>Upcoming</option><option value="live" {% if request.form.get('status', record.status if record else 'upcoming') == 'live' %}selected{% endif %}>Live</option><option value="completed" {% if request.form.get('status', record.status if record else 'upcoming') == 'completed' %}selected{% endif %}>Completed</option></select></label>
+      <label>Registered teams <span class="optional-label">SELECT ONE OR MORE</span><select name="team_ids" id="tournament-teams" multiple size="5" required>{% for team in teams %}<option value="{{ team._id }}" data-game="{{ team.game|lower }}" {% if team._id in request.form.getlist('team_ids') or (not request.form and record and team._id in record.team_ids) %}selected{% endif %}>{{ team.name }} · {{ team.game }}</option>{% endfor %}</select></label>
+    {% else %}
+      <label>Tournament<select name="tournament_id" id="match-tournament" required><option value="">Select a tournament</option>{% for tournament in tournaments %}<option value="{{ tournament._id }}" {% if request.form.get('tournament_id', record.tournament_id if record else '') == tournament._id %}selected{% endif %}>{{ tournament.name }} · {{ tournament.game }}</option>{% endfor %}</select></label>
+      <div class="form-row">
+        <label>Team A<select name="team_a_id" class="match-team" required disabled><option value="">Select team A</option>{% for team in teams %}<option value="{{ team._id }}" {% if request.form.get('team_a_id', record.team_a_id if record else '') == team._id %}selected{% endif %}>{{ team.name }} · {{ team.game }}</option>{% endfor %}</select></label>
+        <label>Team B<select name="team_b_id" class="match-team" required disabled><option value="">Select team B</option>{% for team in teams %}<option value="{{ team._id }}" {% if request.form.get('team_b_id', record.team_b_id if record else '') == team._id %}selected{% endif %}>{{ team.name }} · {{ team.game }}</option>{% endfor %}</select></label>
+      </div>
+      <div class="form-row">
+        <label>Round / stage<input name="round" required maxlength="60" value="{{ request.form.get('round', record.round if record else '') }}" placeholder="e.g. Upper bracket final"></label>
+        <label>Scheduled at<input name="scheduled_at" type="datetime-local" required value="{{ request.form.get('scheduled_at', record.scheduled_at[:16] if record and record.scheduled_at else '') }}"></label>
+      </div>
+      <div class="form-row">
+        <label>Team A score <span class="optional-label">OPTIONAL UNTIL COMPLETE</span><input name="team_a_score" type="number" min="0" step="1" value="{{ request.form.get('team_a_score', record.team_a_score if record else '') }}" placeholder="0"></label>
+        <label>Team B score <span class="optional-label">OPTIONAL UNTIL COMPLETE</span><input name="team_b_score" type="number" min="0" step="1" value="{{ request.form.get('team_b_score', record.team_b_score if record else '') }}" placeholder="0"></label>
+      </div>
+      <label>Status<select name="status"><option value="scheduled" {% if request.form.get('status', record.status if record else 'scheduled') == 'scheduled' %}selected{% endif %}>Scheduled</option><option value="live" {% if request.form.get('status', record.status if record else 'scheduled') == 'live' %}selected{% endif %}>Live</option><option value="completed" {% if request.form.get('status', record.status if record else 'scheduled') == 'completed' %}selected{% endif %}>Completed</option></select></label>
+    {% endif %}
+    <div class="form-actions"><a class="button button-quiet" href="{{ url_for('collection_page', collection=collection) }}">Cancel</a><button class="button button-primary" type="submit"><i data-lucide="save"></i> {{ 'Update' if is_edit else 'Save' }} {{ labels[collection] }}</button></div>
+  </form>
+</div>
+{% if collection == 'tournaments' %}
+<script>
+  const gameInput = document.getElementById('tournament-game');
+  const registeredTeams = document.getElementById('tournament-teams');
+  function filterTournamentTeams() {
+    const game = gameInput.value.trim().toLowerCase();
+    for (const option of registeredTeams.options) {
+      option.disabled = Boolean(game) && option.dataset.game !== game;
+      if (option.disabled) option.selected = false;
+    }
+  }
+  gameInput.addEventListener('input', filterTournamentTeams);
+  filterTournamentTeams();
+</script>
+{% elif collection == 'matches' %}
+<script>
+  const tournamentSelect = document.getElementById('match-tournament');
+  const teamSelects = [...document.querySelectorAll('.match-team')];
+  const tournamentMembership = new Map({{ match_options|tojson }}.map(({id, team_ids}) => [id, team_ids]));
+  function updateMatchTeams() {
+    const registered = tournamentMembership.get(tournamentSelect.value) || [];
+    for (const select of teamSelects) {
+      select.disabled = registered.length === 0;
+      for (const option of select.options) {
+        if (!option.value) continue;
+        option.disabled = !registered.includes(option.value) || teamSelects.some(other => other !== select && other.value === option.value);
+        if (option.disabled && option.selected) option.selected = false;
+      }
+    }
+  }
+  tournamentSelect.addEventListener('change', () => {
+    for (const select of teamSelects) select.value = '';
+    updateMatchTeams();
+  });
+  for (const select of teamSelects) select.addEventListener('change', updateMatchTeams);
+  updateMatchTeams();
+</script>
+{% endif %}
+{% endblock %}

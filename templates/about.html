@@ -1,0 +1,100 @@
+{% extends 'base.html' %} {% block title %}About{% endblock %} {% block crumb
+%}ABOUT{% endblock %} {% block content %}
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">ABOUT</div>
+    <h1>Arena<span class="accent">.</span></h1>
+    <p class="lead">An Esports team organization & data management system.</p>
+  </div>
+</section>
+<div class="about-grid">
+  <section class="panel stack-panel">
+    <div class="eyebrow">TECHNOLOGY STACK</div>
+    <h2>Tools in the stack</h2>
+    {% for technology, purpose in [('Python', 'Application language'), ('Flask',
+    'Backend and routing'), ('HTML5', 'Page structure'), ('CSS3', 'Responsive
+    interface'), ('JavaScript', 'Interface icons'), ('MongoDB Atlas', 'Cloud
+    database hosting'), ('PyMongo', 'Python-to-MongoDB connection')] %}
+    <div class="stack-row">
+      <b>{{ technology }}</b><span>{{ purpose }}</span>
+    </div>
+    {% endfor %}
+  </section>
+</div>
+<section class="section-heading">
+  <div>
+    <div class="eyebrow">RELATIONSHIP MAP</div>
+    <h2>How records connect</h2>
+  </div>
+</section>
+<div class="relationship-map">
+  <div class="relation-card">
+    <span class="relation-number">01</span><i data-lucide="shield"></i
+    ><b>teams</b><small>Organization root</small>
+  </div>
+  <div class="relation-connector">
+    <span>team_ids[]</span><i data-lucide="arrow-right"></i>
+  </div>
+  <div class="relation-card">
+    <span class="relation-number">02</span><i data-lucide="users"></i
+    ><b>players</b><small>Roster membership</small>
+  </div>
+  <div class="relation-card">
+    <span class="relation-number">03</span><i data-lucide="trophy"></i
+    ><b>tournaments</b><small>Event definition</small>
+  </div>
+  <div class="relation-connector">
+    <span>tournament_id</span><i data-lucide="arrow-right"></i>
+  </div>
+  <div class="relation-card">
+    <span class="relation-number">04</span><i data-lucide="swords"></i
+    ><b>matches</b><small>Fixture and result</small>
+  </div>
+</div>
+<div class="design-note">
+  <i data-lucide="link-2"></i>
+  <div>
+    <b>Competition registration</b>
+    <span
+      >Tournaments store registered teams in <code>team_ids</code>. Each match
+      references its tournament and two teams that are registered in it.</span
+    >
+  </div>
+</div>
+<section class="database-overview">
+  <div class="section-heading">
+    <div>
+      <div class="eyebrow">DATABASE CONFIGURATION</div>
+      <h2>MongoDB Atlas</h2>
+    </div>
+    <span class="connection-label {{ 'connected' if connected else 'offline' }}">{{ 'CONNECTED' if connected else 'NOT CONNECTED' }}</span>
+  </div>
+  <div class="database-meta">
+    <div><small>DATABASE</small><b>{{ database_name }}</b></div>
+    <div><small>CONNECTION SETTING</small><b><code>MONGODB_URI</code> in <code>.env</code></b></div>
+    <div><small>PYTHON DRIVER</small><b>PyMongo</b></div>
+  </div>
+</section>
+<section class="section-heading">
+  <div>
+    <div class="eyebrow">COLLECTION CONTRACTS</div>
+    <h2>Document fields & indexes</h2>
+  </div>
+</section>
+<div class="about-schema-grid">
+  {% for key, item in collections.items() %}
+  <article class="panel about-schema-card">
+    <div class="about-schema-heading">
+      <span class="strip-icon"><i data-lucide="{{ item.icon }}"></i></span>
+      <div><h3>{{ key }}</h3><p>{{ item.description }}</p></div>
+    </div>
+    <div class="about-schema-fields">
+      {% for field, type, note in item.schema %}
+      <div class="about-schema-field"><div><code>{{ field }}</code><span>{{ type }}</span></div><small>{{ note }}</small></div>
+      {% endfor %}
+    </div>
+    <div class="about-schema-indexes"><small>INDEXES</small>{% for index in item.indexes %}<code>{{ index }}</code>{% endfor %}</div>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}
