@@ -1,4 +1,4 @@
-# Arena Ops
+# Arena
 
 A small esports organization database app built with Flask and MongoDB. The project is intentionally database-first: it makes collection boundaries, document shapes, references, and index choices visible in the interface.
 
