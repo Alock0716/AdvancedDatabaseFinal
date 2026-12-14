@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Search{% endblock %}
+{% block crumb %}SEARCH{% endblock %}
+{% block content %}
+<section class="page-heading compact">
+  <div>
+    <div class="eyebrow"><span class="eyebrow-line"></span> RECORD SEARCH</div>
+    <h1>Search results<span class="accent">.</span></h1>
+    <p class="lead">{% if query %}Matches for “{{ query }}”{% else %}Enter a name to find a record.{% endif %}</p>
+  </div>
+</section>
+{% if not connected %}
+<div class="empty-state search-empty"><i data-lucide="circle-alert"></i><b>Search is temporarily unavailable</b><span>Try again in a moment.</span></div>
+{% elif results %}
+<div class="search-results-list">
+  {% for item in results %}
+  <a class="search-result" href="{{ item.url }}">
+    <span class="search-result-icon"><i data-lucide="{{ collections[item.collection].icon }}"></i></span>
+    <span class="search-result-main"><small>{{ collections[item.collection].label|upper }}</small><b>{{ item.name }}</b><span>{{ item.detail }}</span></span>
+    <i class="search-result-arrow" data-lucide="arrow-up-right"></i>
+  </a>
+  {% endfor %}
+</div>
+{% elif query %}
+<div class="empty-state search-empty"><i data-lucide="search-x"></i><b>No matching records</b><span>Try another team, player, tournament, or match name.</span></div>
+{% endif %}
+{% endblock %}

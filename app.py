@@ -1,4 +1,5 @@
 import os
+import re
 from decimal import Decimal, InvalidOperation
 from datetime import datetime
 
@@ -274,8 +275,8 @@ def match_roster_entries(match):
     result = []
     for team_id in assigned_team_ids:
         team = database.teams.find_one({"_id": team_id}) or {}
-        players = database.players.find({"$or": [{"team_ids": team_id}, {"team_id": team_id}]}).sort("gamer_tag", 1)
         entries = []
+        players = database.players.find({"$or": [{"team_ids": team_id}, {"team_id": team_id}]}).sort("gamer_tag", 1)
         for player in players:
             if player["_id"] in seen_players:
                 continue
@@ -301,6 +302,38 @@ def dashboard():
         for team in recent_teams:
             stringify_document_values(team)
     return render_template("dashboard.html", counts=counts, connected=connected, recent_teams=recent_teams)
+
+
+@app.get("/search")
+def search_records():
+    query = request.args.get("q", "").strip()
+    results = []
+    connected = database_ready()
+    if query and connected:
+        name_filter = {"$regex": re.escape(query), "$options": "i"}
+        teams = list(database.teams.find({"name": name_filter}).limit(30))
+        players = list(database.players.find({"$or": [{"gamer_tag": name_filter}, {"real_name": name_filter}]}).limit(30))
+        tournaments = list(database.tournaments.find({"name": name_filter}).limit(30))
+        team_ids = [team["_id"] for team in teams]
+        tournament_ids = [tournament["_id"] for tournament in tournaments]
+        match_filter = [{"round": name_filter}]
+        if team_ids:
+            match_filter.extend([{"team_a_id": {"$in": team_ids}}, {"team_b_id": {"$in": team_ids} }])
+        if tournament_ids:
+            match_filter.append({"tournament_id": {"$in": tournament_ids}})
+        matches = list(database.matches.find({"$or": match_filter}).limit(50))
+
+        for team in teams:
+            results.append({"collection": "teams", "name": team.get("name", "Team"), "detail": f"{team.get('game', '')} · {team.get('region', '')}", "url": url_for("record_detail", collection="teams", record_id=str(team["_id"]))})
+        for player in players:
+            games = player.get("games") or ([player.get("game")] if player.get("game") else [])
+            results.append({"collection": "players", "name": player.get("gamer_tag", "Player"), "detail": player.get("real_name") or ", ".join(games) or "Player", "url": url_for("record_detail", collection="players", record_id=str(player["_id"]))})
+        for tournament in tournaments:
+            results.append({"collection": "tournaments", "name": tournament.get("name", "Tournament"), "detail": f"{tournament.get('game', '')} · {tournament.get('season', '')}", "url": url_for("record_detail", collection="tournaments", record_id=str(tournament["_id"]))})
+        for match in matches:
+            match_view_record(match)
+            results.append({"collection": "matches", "name": match.get("round") or "Match", "detail": f"{match.get('team_a_name')} vs {match.get('team_b_name')}", "url": url_for("record_detail", collection="matches", record_id=match["_id"])})
+    return render_template("search_results.html", query=query, results=results, connected=connected)
 
 
 @app.route("/teams/new", methods=["GET", "POST"])
@@ -566,7 +599,8 @@ def delete_record(collection, record_id):
             player_reference = database.players.find_one({"$or": [{"team_ids": object_id}, {"team_id": object_id}]})
             tournament_reference = database.tournaments.find_one({"team_ids": object_id})
             match_reference = database.matches.find_one({"$or": [{"team_a_id": object_id}, {"team_b_id": object_id}]})
-            if player_reference or tournament_reference or match_reference:
+            stat_reference = database.player_stats.find_one({"team_id": object_id})
+            if player_reference or tournament_reference or match_reference or stat_reference:
                 flash("This team is still linked to players, tournaments, or matches. Remove those links before deleting it.", "error")
                 return redirect(url_for("record_detail", collection=collection, record_id=record_id))
         elif collection == "tournaments":
@@ -584,7 +618,7 @@ def delete_record(collection, record_id):
         app.logger.exception("Failed to delete a %s record", collection)
         flash("The record could not be deleted. Try again.", "error")
         return redirect(url_for("record_detail", collection=collection, record_id=record_id))
-    singular_label = {"teams": "Team", "players": "Player", "tournaments": "Tournament", "matches": "Match"}[collection]
+    singular_label = {"teams": "Team", "players": "Player", "tournaments": "Tournament", "matches": "Match", "player_stats": "Player stat"}[collection]
     flash(f"{singular_label} deleted.", "success")
     return redirect(url_for("collection_page", collection=collection))
 
@@ -683,6 +717,7 @@ def collection_page(collection):
                     record["game_names"] = sorted({team.get("game", "") for team in linked_teams if team.get("game")}) or record.get("games") or ([record["game"]] if record.get("game") else [])
                     record["is_starter"] = bool(record.get("is_starter", False))
                     record["performance"] = player_performance_by_id.get(record["_id"], {})
+                    record["ranking"] = record["performance"].get("ranking")
                 elif collection == "tournaments":
                     record["team_names"] = [team_by_id[team_id].get("name", "Unknown team") for team_id in record.get("team_ids", []) if team_id in team_by_id]
                 elif collection == "player_stats":
@@ -725,6 +760,7 @@ def record_detail(collection, record_id):
         return "Not found", 404
     related = {}
     if collection == "teams":
+        refresh_player_rankings()
         team_id = record["_id"]
         players = list(database.players.find({"$or": [{"team_ids": team_id}, {"team_id": team_id}]}).sort("gamer_tag", 1))
         tournaments = list(database.tournaments.find({"team_ids": team_id}).sort("starts_at", 1))
@@ -741,8 +777,21 @@ def record_detail(collection, record_id):
         team_ids = player_team_ids(record)
         teams = list(database.teams.find({"_id": {"$in": team_ids}}).sort("name", 1))
         performance = refresh_player_rankings().get(record["_id"], {})
+        stat_records = list(database.player_stats.find({"player_id": record["_id"]}).sort("updated_at", -1))
+        stat_match_ids = [stat.get("match_id") for stat in stat_records]
+        stat_matches = {match["_id"]: match for match in database.matches.find({"_id": {"$in": stat_match_ids}})} if stat_match_ids else {}
+        match_stats = [
+            {
+                "match_id": str(stat["match_id"]),
+                "match_name": stat_matches.get(stat.get("match_id"), {}).get("round") or "Match",
+                **{field: stat.get(field, 0) for field in PLAYER_STAT_FIELDS},
+            }
+            for stat in stat_records
+            if stat.get("match_id") in stat_matches
+        ]
         related = {
             "teams": [public_record(team) for team in teams],
+            "match_stats": match_stats,
             "stats": {
                 "wins": performance.get("wins", 0),
                 "losses": performance.get("losses", 0),

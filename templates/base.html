@@ -34,7 +34,14 @@
   <main class="main-area">
     <header class="topbar">
       <div class="crumb"><span>ARENA</span><i data-lucide="chevron-right"></i><b>{% block crumb %}OVERVIEW{% endblock %}</b></div>
-      <div class="topbar-right"><span class="env-tag">LOCAL ENVIRONMENT</span><span class="avatar">AO</span></div>
+      <div class="topbar-right">
+        <form class="global-search" action="{{ url_for('search_records') }}" method="get" role="search">
+          <i data-lucide="search"></i>
+          <input type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Search records" aria-label="Search records">
+          <button type="submit" aria-label="Submit search"><i data-lucide="arrow-right"></i></button>
+        </form>
+        <span class="env-tag">LOCAL ENVIRONMENT</span><span class="avatar">AO</span>
+      </div>
     </header>
     <div class="content">
       {% with messages = get_flashed_messages(with_categories=true) %}
