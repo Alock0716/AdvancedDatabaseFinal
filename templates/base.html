@@ -1,56 +1,122 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Arena{% endblock %} · Arena</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <script src="https://unpkg.com/lucide@latest"></script>
-</head>
-<body>
-  <aside class="sidebar">
-    <a class="brand" href="{{ url_for('dashboard') }}">
-      <span class="brand-mark"><i data-lucide="crosshair"></i></span>
-      <span><b>ARENA</b><small>ESPORTS OPERATIONS</small></span>
-    </a>
-    <div class="nav-label">WORKSPACE</div>
-    <nav class="primary-nav">
-      <a class="nav-link {{ 'active' if request.endpoint == 'dashboard' }}" href="{{ url_for('dashboard') }}"><i data-lucide="layout-dashboard"></i><span>Overview</span></a>
-      {% for key, item in collections.items() %}
-      <a class="nav-link {{ 'active' if request.view_args and request.view_args.get('collection') == key }}" href="{{ url_for('collection_page', collection=key) }}"><i data-lucide="{{ item.icon }}"></i><span>{{ item.label }}</span><span class="nav-arrow">↗</span></a>
-      {% endfor %}
-      <div class="nav-label nav-gap">MANAGE</div>
-      <a class="nav-link {{ 'active' if request.endpoint == 'new_team' }}" href="{{ url_for('new_team') }}"><i data-lucide="plus-square"></i><span>Add a team</span></a>
-      <a class="nav-link {{ 'active' if request.view_args and request.view_args.get('collection') == 'players' and request.endpoint == 'new_related_record' }}" href="{{ url_for('new_related_record', collection='players') }}"><i data-lucide="user-round-plus"></i><span>Add a player</span></a>
-      <a class="nav-link {{ 'active' if request.view_args and request.view_args.get('collection') == 'tournaments' and request.endpoint == 'new_related_record' }}" href="{{ url_for('new_related_record', collection='tournaments') }}"><i data-lucide="trophy"></i><span>Add a tournament</span></a>
-      <a class="nav-link {{ 'active' if request.view_args and request.view_args.get('collection') == 'matches' and request.endpoint == 'new_related_record' }}" href="{{ url_for('new_related_record', collection='matches') }}"><i data-lucide="swords"></i><span>Add a match</span></a>
-      <a class="nav-link {{ 'active' if request.endpoint == 'reports' }}" href="{{ url_for('reports') }}"><i data-lucide="chart-no-axes-column-increasing"></i><span>Reports</span></a>
-      <a class="nav-link {{ 'active' if request.endpoint == 'about' }}" href="{{ url_for('about') }}"><i data-lucide="info"></i><span>About</span></a>
-    </nav>
-  </aside>
-  <main class="main-area">
-    <header class="topbar">
-      <div class="crumb"><span>ARENA</span><i data-lucide="chevron-right"></i><b>{% block crumb %}OVERVIEW{% endblock %}</b></div>
-      <div class="topbar-right">
-        <form class="global-search" action="{{ url_for('search_records') }}" method="get" role="search">
-          <i data-lucide="search"></i>
-          <input type="search" name="q" value="{{ request.args.get('q', '') }}" placeholder="Search records" aria-label="Search records">
-          <button type="submit" aria-label="Submit search"><i data-lucide="arrow-right"></i></button>
-        </form>
-        <span class="env-tag">LOCAL ENVIRONMENT</span><span class="avatar">AO</span>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Arena{% endblock %} · Arena</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+    <script src="https://unpkg.com/lucide@latest"></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for('dashboard') }}">
+        <span class="brand-mark"><i data-lucide="crosshair"></i></span>
+        <span><b>ARENA</b><small>ESPORTS OPERATIONS</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="primary-nav">
+        <a
+          class="nav-link {{ 'active' if request.endpoint == 'dashboard' }}"
+          href="{{ url_for('dashboard') }}"
+          ><i data-lucide="layout-dashboard"></i><span>Overview</span></a
+        >
+        {% for key, item in collections.items() %}
+        <a
+          class="nav-link {{ 'active' if request.view_args and request.view_args.get('collection') == key }}"
+          href="{{ url_for('collection_page', collection=key) }}"
+          ><i data-lucide="{{ item.icon }}"></i><span>{{ item.label }}</span
+          ><span class="nav-arrow">↗</span></a
+        >
+        {% endfor %}
+        <div class="nav-label nav-gap">MANAGE</div>
+        <a
+          class="nav-link {{ 'active' if request.endpoint == 'new_team' }}"
+          href="{{ url_for('new_team') }}"
+          ><i data-lucide="plus-square"></i><span>Add a team</span></a
+        >
+        <a
+          class="nav-link {{ 'active' if request.view_args and request.view_args.get('collection') == 'players' and request.endpoint == 'new_related_record' }}"
+          href="{{ url_for('new_related_record', collection='players') }}"
+          ><i data-lucide="user-round-plus"></i><span>Add a player</span></a
+        >
+        <a
+          class="nav-link {{ 'active' if request.view_args and request.view_args.get('collection') == 'tournaments' and request.endpoint == 'new_related_record' }}"
+          href="{{ url_for('new_related_record', collection='tournaments') }}"
+          ><i data-lucide="trophy"></i><span>Add a tournament</span></a
+        >
+        <a
+          class="nav-link {{ 'active' if request.view_args and request.view_args.get('collection') == 'matches' and request.endpoint == 'new_related_record' }}"
+          href="{{ url_for('new_related_record', collection='matches') }}"
+          ><i data-lucide="swords"></i><span>Add a match</span></a
+        >
+        <a
+          class="nav-link {{ 'active' if request.endpoint == 'reports' }}"
+          href="{{ url_for('reports') }}"
+          ><i data-lucide="chart-no-axes-column-increasing"></i
+          ><span>Reports</span></a
+        >
+        <a
+          class="nav-link {{ 'active' if request.endpoint == 'about' }}"
+          href="{{ url_for('about') }}"
+          ><i data-lucide="info"></i><span>About</span></a
+        >
+      </nav>
+    </aside>
+    <main class="main-area">
+      <header class="topbar">
+        <div class="crumb">
+          <span>ARENA</span><i data-lucide="chevron-right"></i
+          ><b>{% block crumb %}OVERVIEW{% endblock %}</b>
+        </div>
+        <div class="topbar-right">
+          <form
+            class="global-search"
+            action="{{ url_for('search_records') }}"
+            method="get"
+            role="search"
+          >
+            <i data-lucide="search"></i>
+            <input
+              type="search"
+              name="q"
+              value="{{ request.args.get('q', '') }}"
+              placeholder="Search records"
+              aria-label="Search records"
+            />
+            <button type="submit" aria-label="Submit search">
+              <i data-lucide="arrow-right"></i>
+            </button>
+          </form>
+          <span class="env-tag">LOCAL ENVIRONMENT</span
+          ><span class="avatar">AO</span>
+        </div>
+      </header>
+      <div class="content">
+        {% with messages = get_flashed_messages(with_categories=true) %} {% if
+        messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        </div>
+        {% endif %} {% endwith %} {% block content %}{% endblock %}
       </div>
-    </header>
-    <div class="content">
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}<div class="flash-stack">{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}</div>{% endif %}
-      {% endwith %}
-      {% block content %}{% endblock %}
-    </div>
-    <footer><span>ARENA <b>·</b> TEAM OPERATIONS</span><span>ROSTERS <b>·</b> EVENTS <b>·</b> RESULTS</span></footer>
-  </main>
-  <script>lucide.createIcons();</script>
-</body>
+      <footer>
+        <span>ARENA <b>·</b> TEAM OPERATIONS</span
+        ><span>ROSTERS <b>·</b> EVENTS <b>·</b> RESULTS</span>
+      </footer>
+    </main>
+    <script>
+      lucide.createIcons();
+    </script>
+  </body>
 </html>

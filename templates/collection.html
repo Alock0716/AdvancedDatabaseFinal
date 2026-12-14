@@ -15,7 +15,8 @@ block crumb %}{{ config.label|upper }}{% endblock %} {% block content %}
   >{% elif collection != 'player_stats' %}<a
     class="button button-primary"
     href="{{ url_for('new_related_record', collection=collection) }}"
-    ><i data-lucide="plus"></i> Add {{ {'players': 'Player', 'tournaments': 'Tournament', 'matches': 'Match'}[collection] }}</a
+    ><i data-lucide="plus"></i> Add {{ {'players': 'Player', 'tournaments':
+    'Tournament', 'matches': 'Match'}[collection] }}</a
   >{% endif %}
 </section>
 <div class="collection-layout collection-layout-single">
@@ -36,20 +37,422 @@ block crumb %}{{ config.label|upper }}{% endblock %} {% block content %}
     <div class="table-wrap">
       <table class="records-table sortable-table">
         {% if collection == 'teams' %}
-        <thead><tr><th>TEAM</th><th><button class="sort-button" data-sort-column="1">GAME <span>↕</span></button></th><th>REGION</th><th>FOUNDED</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
-        <tbody>{% for item in records %}<tr><td><a class="record-name" href="{{ url_for('record_detail', collection='teams', record_id=item._id) }}">{{ item.name }}</a></td><td data-value="{{ item.game|lower }}">{{ item.game }}</td><td>{{ item.region }}</td><td>{{ item.founded_year }}</td><td><span class="pill {{ item.status }}">{{ item.status }}</span></td><td class="table-actions"><a class="icon-action" aria-label="Edit team" title="Edit team" href="{{ url_for('new_related_record', collection='teams', record_id=item._id) }}"><i data-lucide="pencil"></i></a><form method="post" action="{{ url_for('delete_record', collection='teams', record_id=item._id) }}" onsubmit="return confirm('Delete this team?');"><button class="icon-action danger" aria-label="Delete team" title="Delete team" type="submit"><i data-lucide="trash-2"></i></button></form></td></tr>{% endfor %}</tbody>
+        <thead>
+          <tr>
+            <th>TEAM</th>
+            <th>
+              <button class="sort-button" data-sort-column="1">
+                GAME <span>↕</span>
+              </button>
+            </th>
+            <th>REGION</th>
+            <th>FOUNDED</th>
+            <th>STATUS</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in records %}
+          <tr>
+            <td>
+              <a
+                class="record-name"
+                href="{{ url_for('record_detail', collection='teams', record_id=item._id) }}"
+                >{{ item.name }}</a
+              >
+            </td>
+            <td data-value="{{ item.game|lower }}">{{ item.game }}</td>
+            <td>{{ item.region }}</td>
+            <td>{{ item.founded_year }}</td>
+            <td>
+              <span class="pill {{ item.status }}">{{ item.status }}</span>
+            </td>
+            <td class="table-actions">
+              <a
+                class="icon-action"
+                aria-label="Edit team"
+                title="Edit team"
+                href="{{ url_for('new_related_record', collection='teams', record_id=item._id) }}"
+                ><i data-lucide="pencil"></i
+              ></a>
+              <form
+                method="post"
+                action="{{ url_for('delete_record', collection='teams', record_id=item._id) }}"
+                onsubmit="return confirm('Delete this team?');"
+              >
+                <button
+                  class="icon-action danger"
+                  aria-label="Delete team"
+                  title="Delete team"
+                  type="submit"
+                >
+                  <i data-lucide="trash-2"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
         {% elif collection == 'players' %}
-        <thead><tr><th>PLAYER</th><th>TEAM(S)</th><th>GAME(S)</th><th><button class="sort-button" data-sort-column="3" data-sort-type="number">W <span>↕</span></button></th><th><button class="sort-button" data-sort-column="4" data-sort-type="number">L <span>↕</span></button></th><th><button class="sort-button" data-sort-column="5" data-sort-type="number">WIN RATE <span>↕</span></button></th><th><button class="sort-button" data-sort-column="6" data-sort-type="number">AVG K <span>↕</span></button></th><th><button class="sort-button" data-sort-column="7" data-sort-type="number">AVG D <span>↕</span></button></th><th><button class="sort-button" data-sort-column="8" data-sort-type="number">AVG A <span>↕</span></button></th><th><button class="sort-button" data-sort-column="9" data-sort-type="number">AVG DMG <span>↕</span></button></th><th><button class="sort-button" data-sort-column="10" data-sort-type="number">AVG SCORE <span>↕</span></button></th><th><button class="sort-button" data-sort-column="11" data-sort-type="number">MATCHES <span>↕</span></button></th><th>STARTER</th><th><button class="sort-button" data-sort-column="13" data-sort-type="number">RANK <span>↕</span></button></th><th>ACTIONS</th></tr></thead>
-        <tbody>{% for item in records %}<tr><td><a class="record-name" href="{{ url_for('record_detail', collection='players', record_id=item._id) }}">{{ item.gamer_tag }}</a><small>{{ item.real_name or 'No real name listed' }}</small></td><td>{{ item.team_names|join(', ') or 'No team' }}</td><td>{{ item.game_names|join(', ') or '—' }}</td><td data-sort-value="{{ item.performance.wins }}">{{ item.performance.wins }}</td><td data-sort-value="{{ item.performance.losses }}">{{ item.performance.losses }}</td><td data-sort-value="{{ item.performance.win_rate }}">{{ item.performance.win_rate }}%</td><td data-sort-value="{{ item.performance.averages.kills if item.performance.averages.kills is not none else -1 }}">{{ item.performance.averages.kills if item.performance.averages.kills is not none else '—' }}</td><td data-sort-value="{{ item.performance.averages.deaths if item.performance.averages.deaths is not none else -1 }}">{{ item.performance.averages.deaths if item.performance.averages.deaths is not none else '—' }}</td><td data-sort-value="{{ item.performance.averages.assists if item.performance.averages.assists is not none else -1 }}">{{ item.performance.averages.assists if item.performance.averages.assists is not none else '—' }}</td><td data-sort-value="{{ item.performance.averages.damage if item.performance.averages.damage is not none else -1 }}">{{ item.performance.averages.damage if item.performance.averages.damage is not none else '—' }}</td><td data-sort-value="{{ item.performance.averages.score if item.performance.averages.score is not none else -1 }}">{{ item.performance.averages.score if item.performance.averages.score is not none else '—' }}</td><td data-sort-value="{{ item.performance.matches_played }}">{{ item.performance.matches_played }}</td><td>{{ 'Yes' if item.is_starter else 'No' }}</td><td data-sort-value="{{ item.ranking }}">#{{ item.ranking }}</td><td class="table-actions"><a class="icon-action" aria-label="Edit player" title="Edit player" href="{{ url_for('new_related_record', collection='players', record_id=item._id) }}"><i data-lucide="pencil"></i></a><form method="post" action="{{ url_for('delete_record', collection='players', record_id=item._id) }}" onsubmit="return confirm('Delete this player?');"><button class="icon-action danger" aria-label="Delete player" title="Delete player" type="submit"><i data-lucide="trash-2"></i></button></form></td></tr>{% endfor %}</tbody>
+        <thead>
+          <tr>
+            <th>PLAYER</th>
+            <th>TEAM(S)</th>
+            <th>GAME(S)</th>
+            <th>
+              <button
+                class="sort-button"
+                data-sort-column="3"
+                data-sort-type="number"
+              >
+                W <span>↕</span>
+              </button>
+            </th>
+            <th>
+              <button
+                class="sort-button"
+                data-sort-column="4"
+                data-sort-type="number"
+              >
+                L <span>↕</span>
+              </button>
+            </th>
+            <th>
+              <button
+                class="sort-button"
+                data-sort-column="5"
+                data-sort-type="number"
+              >
+                WIN RATE <span>↕</span>
+              </button>
+            </th>
+            <th>
+              <button
+                class="sort-button"
+                data-sort-column="6"
+                data-sort-type="number"
+              >
+                AVG K <span>↕</span>
+              </button>
+            </th>
+            <th>
+              <button
+                class="sort-button"
+                data-sort-column="7"
+                data-sort-type="number"
+              >
+                AVG D <span>↕</span>
+              </button>
+            </th>
+            <th>
+              <button
+                class="sort-button"
+                data-sort-column="8"
+                data-sort-type="number"
+              >
+                AVG A <span>↕</span>
+              </button>
+            </th>
+            <th>
+              <button
+                class="sort-button"
+                data-sort-column="9"
+                data-sort-type="number"
+              >
+                AVG DMG <span>↕</span>
+              </button>
+            </th>
+            <th>
+              <button
+                class="sort-button"
+                data-sort-column="10"
+                data-sort-type="number"
+              >
+                AVG SCORE <span>↕</span>
+              </button>
+            </th>
+            <th>
+              <button
+                class="sort-button"
+                data-sort-column="11"
+                data-sort-type="number"
+              >
+                MATCHES <span>↕</span>
+              </button>
+            </th>
+            <th>STARTER</th>
+            <th>
+              <button
+                class="sort-button"
+                data-sort-column="13"
+                data-sort-type="number"
+              >
+                RANK <span>↕</span>
+              </button>
+            </th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in records %}
+          <tr>
+            <td>
+              <a
+                class="record-name"
+                href="{{ url_for('record_detail', collection='players', record_id=item._id) }}"
+                >{{ item.gamer_tag }}</a
+              ><small>{{ item.real_name or 'No real name listed' }}</small>
+            </td>
+            <td>{{ item.team_names|join(', ') or 'No team' }}</td>
+            <td>{{ item.game_names|join(', ') or '—' }}</td>
+            <td data-sort-value="{{ item.performance.wins }}">
+              {{ item.performance.wins }}
+            </td>
+            <td data-sort-value="{{ item.performance.losses }}">
+              {{ item.performance.losses }}
+            </td>
+            <td data-sort-value="{{ item.performance.win_rate }}">
+              {{ item.performance.win_rate }}%
+            </td>
+            <td
+              data-sort-value="{{ item.performance.averages.kills if item.performance.averages.kills is not none else -1 }}"
+            >
+              {{ item.performance.averages.kills if
+              item.performance.averages.kills is not none else '—' }}
+            </td>
+            <td
+              data-sort-value="{{ item.performance.averages.deaths if item.performance.averages.deaths is not none else -1 }}"
+            >
+              {{ item.performance.averages.deaths if
+              item.performance.averages.deaths is not none else '—' }}
+            </td>
+            <td
+              data-sort-value="{{ item.performance.averages.assists if item.performance.averages.assists is not none else -1 }}"
+            >
+              {{ item.performance.averages.assists if
+              item.performance.averages.assists is not none else '—' }}
+            </td>
+            <td
+              data-sort-value="{{ item.performance.averages.damage if item.performance.averages.damage is not none else -1 }}"
+            >
+              {{ item.performance.averages.damage if
+              item.performance.averages.damage is not none else '—' }}
+            </td>
+            <td
+              data-sort-value="{{ item.performance.averages.score if item.performance.averages.score is not none else -1 }}"
+            >
+              {{ item.performance.averages.score if
+              item.performance.averages.score is not none else '—' }}
+            </td>
+            <td data-sort-value="{{ item.performance.matches_played }}">
+              {{ item.performance.matches_played }}
+            </td>
+            <td>{{ 'Yes' if item.is_starter else 'No' }}</td>
+            <td data-sort-value="{{ item.ranking }}">#{{ item.ranking }}</td>
+            <td class="table-actions">
+              <a
+                class="icon-action"
+                aria-label="Edit player"
+                title="Edit player"
+                href="{{ url_for('new_related_record', collection='players', record_id=item._id) }}"
+                ><i data-lucide="pencil"></i
+              ></a>
+              <form
+                method="post"
+                action="{{ url_for('delete_record', collection='players', record_id=item._id) }}"
+                onsubmit="return confirm('Delete this player?');"
+              >
+                <button
+                  class="icon-action danger"
+                  aria-label="Delete player"
+                  title="Delete player"
+                  type="submit"
+                >
+                  <i data-lucide="trash-2"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
         {% elif collection == 'tournaments' %}
-        <thead><tr><th>TOURNAMENT</th><th>GAME</th><th>SEASON</th><th>REGISTERED TEAMS</th><th>STARTS</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
-        <tbody>{% for item in records %}<tr><td><a class="record-name" href="{{ url_for('record_detail', collection='tournaments', record_id=item._id) }}">{{ item.name }}</a></td><td>{{ item.game }}</td><td>{{ item.season }}</td><td>{{ item.team_names|length }}</td><td>{{ (item.starts_at or '—')[:16].replace('T', ' ') }}</td><td><span class="pill {{ item.status }}">{{ item.status }}</span></td><td class="table-actions"><a class="icon-action" aria-label="Edit tournament" title="Edit tournament" href="{{ url_for('new_related_record', collection='tournaments', record_id=item._id) }}"><i data-lucide="pencil"></i></a><form method="post" action="{{ url_for('delete_record', collection='tournaments', record_id=item._id) }}" onsubmit="return confirm('Delete this tournament and its matches?');"><button class="icon-action danger" aria-label="Delete tournament" title="Delete tournament" type="submit"><i data-lucide="trash-2"></i></button></form></td></tr>{% endfor %}</tbody>
+        <thead>
+          <tr>
+            <th>TOURNAMENT</th>
+            <th>GAME</th>
+            <th>SEASON</th>
+            <th>REGISTERED TEAMS</th>
+            <th>STARTS</th>
+            <th>STATUS</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in records %}
+          <tr>
+            <td>
+              <a
+                class="record-name"
+                href="{{ url_for('record_detail', collection='tournaments', record_id=item._id) }}"
+                >{{ item.name }}</a
+              >
+            </td>
+            <td>{{ item.game }}</td>
+            <td>{{ item.season }}</td>
+            <td>{{ item.team_names|length }}</td>
+            <td>{{ (item.starts_at or '—')[:16].replace('T', ' ') }}</td>
+            <td>
+              <span class="pill {{ item.status }}">{{ item.status }}</span>
+            </td>
+            <td class="table-actions">
+              <a
+                class="icon-action"
+                aria-label="Edit tournament"
+                title="Edit tournament"
+                href="{{ url_for('new_related_record', collection='tournaments', record_id=item._id) }}"
+                ><i data-lucide="pencil"></i
+              ></a>
+              <form
+                method="post"
+                action="{{ url_for('delete_record', collection='tournaments', record_id=item._id) }}"
+                onsubmit="
+                  return confirm('Delete this tournament and its matches?');
+                "
+              >
+                <button
+                  class="icon-action danger"
+                  aria-label="Delete tournament"
+                  title="Delete tournament"
+                  type="submit"
+                >
+                  <i data-lucide="trash-2"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
         {% elif collection == 'player_stats' %}
-        <thead><tr><th>PLAYER</th><th>MATCH</th><th>TEAM</th><th>K</th><th>D</th><th>A</th><th>DAMAGE</th><th>SCORE</th><th>ACTIONS</th></tr></thead>
-        <tbody>{% for item in records %}<tr><td><a class="record-name" href="{{ url_for('record_detail', collection='players', record_id=item.player_id) }}">{{ item.player_name }}</a></td><td><a class="record-name" href="{{ url_for('record_detail', collection='matches', record_id=item.match_id) }}">{{ item.match_label }}</a></td><td>{{ item.matchup }}</td><td>{{ item.kills }}</td><td>{{ item.deaths }}</td><td>{{ item.assists }}</td><td>{{ item.damage }}</td><td>{{ item.score }}</td><td class="table-actions"><a class="icon-action" aria-label="Edit match stats" title="Edit match stats" href="{{ url_for('record_detail', collection='matches', record_id=item.match_id) }}"><i data-lucide="pencil"></i></a><form method="post" action="{{ url_for('delete_record', collection='player_stats', record_id=item._id) }}" onsubmit="return confirm('Delete this match stat record?');"><button class="icon-action danger" aria-label="Delete match stats" title="Delete match stats" type="submit"><i data-lucide="trash-2"></i></button></form></td></tr>{% endfor %}</tbody>
+        <thead>
+          <tr>
+            <th>PLAYER</th>
+            <th>MATCH</th>
+            <th>TEAM</th>
+            <th>K</th>
+            <th>D</th>
+            <th>A</th>
+            <th>DAMAGE</th>
+            <th>SCORE</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in records %}
+          <tr>
+            <td>
+              <a
+                class="record-name"
+                href="{{ url_for('record_detail', collection='players', record_id=item.player_id) }}"
+                >{{ item.player_name }}</a
+              >
+            </td>
+            <td>
+              <a
+                class="record-name"
+                href="{{ url_for('record_detail', collection='matches', record_id=item.match_id) }}"
+                >{{ item.match_label }}</a
+              >
+            </td>
+            <td>{{ item.matchup }}</td>
+            <td>{{ item.kills }}</td>
+            <td>{{ item.deaths }}</td>
+            <td>{{ item.assists }}</td>
+            <td>{{ item.damage }}</td>
+            <td>{{ item.score }}</td>
+            <td class="table-actions">
+              <a
+                class="icon-action"
+                aria-label="Edit match stats"
+                title="Edit match stats"
+                href="{{ url_for('record_detail', collection='matches', record_id=item.match_id) }}"
+                ><i data-lucide="pencil"></i
+              ></a>
+              <form
+                method="post"
+                action="{{ url_for('delete_record', collection='player_stats', record_id=item._id) }}"
+                onsubmit="return confirm('Delete this match stat record?');"
+              >
+                <button
+                  class="icon-action danger"
+                  aria-label="Delete match stats"
+                  title="Delete match stats"
+                  type="submit"
+                >
+                  <i data-lucide="trash-2"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
         {% else %}
-        <thead><tr><th>MATCH</th><th>TOURNAMENT</th><th>MATCHUP</th><th>SCORE</th><th>SCHEDULED</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
-        <tbody>{% for item in records %}<tr><td><a class="record-name" href="{{ url_for('record_detail', collection='matches', record_id=item._id) }}">{{ item.round or 'Match' }}</a></td><td>{{ item.tournament_name }}</td><td>{{ item.team_a_name }} <span class="match-vs">vs</span> {{ item.team_b_name }}</td><td class="mono">{{ item.score }}</td><td>{{ (item.scheduled_at or '—')[:16].replace('T', ' ') }}</td><td><span class="pill {{ item.status }}">{{ item.status }}</span></td><td class="table-actions"><a class="icon-action" aria-label="Edit match" title="Edit match" href="{{ url_for('new_related_record', collection='matches', record_id=item._id) }}"><i data-lucide="pencil"></i></a><form method="post" action="{{ url_for('delete_record', collection='matches', record_id=item._id) }}" onsubmit="return confirm('Delete this match?');"><button class="icon-action danger" aria-label="Delete match" title="Delete match" type="submit"><i data-lucide="trash-2"></i></button></form></td></tr>{% endfor %}</tbody>
+        <thead>
+          <tr>
+            <th>MATCH</th>
+            <th>TOURNAMENT</th>
+            <th>MATCHUP</th>
+            <th>SCORE</th>
+            <th>SCHEDULED</th>
+            <th>STATUS</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in records %}
+          <tr>
+            <td>
+              <a
+                class="record-name"
+                href="{{ url_for('record_detail', collection='matches', record_id=item._id) }}"
+                >{{ item.round or 'Match' }}</a
+              >
+            </td>
+            <td>{{ item.tournament_name }}</td>
+            <td>
+              {{ item.team_a_name }} <span class="match-vs">vs</span> {{
+              item.team_b_name }}
+            </td>
+            <td class="mono">{{ item.score }}</td>
+            <td>{{ (item.scheduled_at or '—')[:16].replace('T', ' ') }}</td>
+            <td>
+              <span class="pill {{ item.status }}">{{ item.status }}</span>
+            </td>
+            <td class="table-actions">
+              <a
+                class="icon-action"
+                aria-label="Edit match"
+                title="Edit match"
+                href="{{ url_for('new_related_record', collection='matches', record_id=item._id) }}"
+                ><i data-lucide="pencil"></i
+              ></a>
+              <form
+                method="post"
+                action="{{ url_for('delete_record', collection='matches', record_id=item._id) }}"
+                onsubmit="return confirm('Delete this match?');"
+              >
+                <button
+                  class="icon-action danger"
+                  aria-label="Delete match"
+                  title="Delete match"
+                  type="submit"
+                >
+                  <i data-lucide="trash-2"></i>
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
         {% endif %}
       </table>
     </div>
@@ -63,23 +466,29 @@ block crumb %}{{ config.label|upper }}{% endblock %} {% block content %}
 </div>
 {% if collection == 'teams' or collection == 'players' %}
 <script>
-  document.querySelectorAll('.sort-button').forEach(button => button.addEventListener('click', event => {
-    const activeButton = event.currentTarget;
-    const body = activeButton.closest('table').tBodies[0];
-    const rows = [...body.rows];
-    const column = Number(activeButton.dataset.sortColumn);
-    const ascending = activeButton.dataset.direction !== 'asc';
-    rows.sort((leftRow, rightRow) => {
-      const left = leftRow.cells[column].dataset.sortValue ?? leftRow.cells[column].textContent.trim();
-      const right = rightRow.cells[column].dataset.sortValue ?? rightRow.cells[column].textContent.trim();
-      const comparison = activeButton.dataset.sortType === 'number'
-        ? Number(left) - Number(right)
-        : left.localeCompare(right, undefined, {sensitivity: 'base'});
-      return comparison * (ascending ? 1 : -1);
-    });
-    activeButton.dataset.direction = ascending ? 'asc' : 'desc';
-    rows.forEach(row => body.appendChild(row));
-  }));
+  document.querySelectorAll(".sort-button").forEach((button) =>
+    button.addEventListener("click", (event) => {
+      const activeButton = event.currentTarget;
+      const body = activeButton.closest("table").tBodies[0];
+      const rows = [...body.rows];
+      const column = Number(activeButton.dataset.sortColumn);
+      const ascending = activeButton.dataset.direction !== "asc";
+      rows.sort((leftRow, rightRow) => {
+        const left =
+          leftRow.cells[column].dataset.sortValue ??
+          leftRow.cells[column].textContent.trim();
+        const right =
+          rightRow.cells[column].dataset.sortValue ??
+          rightRow.cells[column].textContent.trim();
+        const comparison =
+          activeButton.dataset.sortType === "number"
+            ? Number(left) - Number(right)
+            : left.localeCompare(right, undefined, { sensitivity: "base" });
+        return comparison * (ascending ? 1 : -1);
+      });
+      activeButton.dataset.direction = ascending ? "asc" : "desc";
+      rows.forEach((row) => body.appendChild(row));
+    }),
+  );
 </script>
-{% endif %}
-{% endblock %}
+{% endif %} {% endblock %}

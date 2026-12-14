@@ -69,11 +69,16 @@
       <div class="eyebrow">DATABASE CONFIGURATION</div>
       <h2>MongoDB Atlas</h2>
     </div>
-    <span class="connection-label {{ 'connected' if connected else 'offline' }}">{{ 'CONNECTED' if connected else 'NOT CONNECTED' }}</span>
+    <span class="connection-label {{ 'connected' if connected else 'offline' }}"
+      >{{ 'CONNECTED' if connected else 'NOT CONNECTED' }}</span
+    >
   </div>
   <div class="database-meta">
     <div><small>DATABASE</small><b>{{ database_name }}</b></div>
-    <div><small>CONNECTION SETTING</small><b><code>MONGODB_URI</code> in <code>.env</code></b></div>
+    <div>
+      <small>CONNECTION SETTING</small
+      ><b><code>MONGODB_URI</code> in <code>.env</code></b>
+    </div>
     <div><small>PYTHON DRIVER</small><b>PyMongo</b></div>
   </div>
 </section>
@@ -88,14 +93,24 @@
   <article class="panel about-schema-card">
     <div class="about-schema-heading">
       <span class="strip-icon"><i data-lucide="{{ item.icon }}"></i></span>
-      <div><h3>{{ key }}</h3><p>{{ item.description }}</p></div>
+      <div>
+        <h3>{{ key }}</h3>
+        <p>{{ item.description }}</p>
+      </div>
     </div>
     <div class="about-schema-fields">
       {% for field, type, note in item.schema %}
-      <div class="about-schema-field"><div><code>{{ field }}</code><span>{{ type }}</span></div><small>{{ note }}</small></div>
+      <div class="about-schema-field">
+        <div><code>{{ field }}</code><span>{{ type }}</span></div>
+        <small>{{ note }}</small>
+      </div>
       {% endfor %}
     </div>
-    <div class="about-schema-indexes"><small>INDEXES</small>{% for index in item.indexes %}<code>{{ index }}</code>{% endfor %}</div>
+    <div class="about-schema-indexes">
+      <small>INDEXES</small>{% for index in item.indexes %}<code
+        >{{ index }}</code
+      >{% endfor %}
+    </div>
   </article>
   {% endfor %}
 </div>

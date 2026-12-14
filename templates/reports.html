@@ -70,10 +70,11 @@
           </div>
         </td>
         <td>
-          {% if key == 'players' %}team_ids[] → teams{% elif key == 'player_stats' %}player_id → players<br />match_id → matches{% elif key == 'matches'
-          %}tournament_id → tournaments<br />team_a_id / team_b_id → teams{%
-          elif key == 'tournaments' %}team_ids[] → teams<br />Referenced by matches{% else %}Referenced
-          by players and matches{% endif %}
+          {% if key == 'players' %}team_ids[] → teams{% elif key ==
+          'player_stats' %}player_id → players<br />match_id → matches{% elif
+          key == 'matches' %}tournament_id → tournaments<br />team_a_id /
+          team_b_id → teams{% elif key == 'tournaments' %}team_ids[] → teams<br />Referenced
+          by matches{% else %}Referenced by players and matches{% endif %}
         </td>
       </tr>
       {% endfor %}
